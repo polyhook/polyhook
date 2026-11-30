@@ -4,7 +4,8 @@ use serde_json::{json, Value};
 /// Serialize a [`HookResponse`] into the JSON format expected by the detected caller.
 ///
 /// Does not use event-type context. For PreToolUse blocking on Claude Code, prefer
-/// [`serialize_response_with_event`] so the correct `hookSpecificOutput` format is used.
+/// [`respond_to`](crate::respond_to) or [`respond`](crate::respond), which pass the
+/// event type so the correct `hookSpecificOutput` format is used.
 pub fn serialize_response(resp: &HookResponse, caller: &CallerKind) -> Value {
     serialize_response_with_event(resp, *caller, None)
 }
