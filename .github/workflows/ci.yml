@@ -102,6 +102,11 @@ jobs:
         working-directory: packages/sdk-go
       - run: go test ./...
         working-directory: packages/sdk-go
+      # cargo audit only covers the Rust crates; scan wazero, x/sys and the Go
+      # stdlib that the published Go SDK ships against.
+      - name: Vulnerability scan (govulncheck)
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+        working-directory: packages/sdk-go
 
   # ── Python ──────────────────────────────────────────────────────────────────
   test-python:
