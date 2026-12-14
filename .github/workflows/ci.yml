@@ -52,6 +52,22 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test
 
+  # ── Rust MSRV ───────────────────────────────────────────────────────────────
+  msrv-rust:
+    name: MSRV Rust (1.88)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Pin the toolchain through the `toolchain` input, not the action ref:
+      # Dependabot treats `@1.xx` refs as action versions and "upgrades" them.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.88"
+      - uses: Swatinem/rust-cache@v2
+      # Consumers pinned to the `rust-version` in Cargo.toml break silently
+      # otherwise, since every other job builds on stable.
+      - run: cargo +1.88 test --workspace
+
   # ── TypeScript ──────────────────────────────────────────────────────────────
   test-ts:
     name: Test TypeScript

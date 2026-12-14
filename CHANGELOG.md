@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Declared a minimum supported Rust version of 1.88 on `polyhook` and
+  `polyhook-core`, verified by a new CI job.
+
 ## [0.2.1] - 2026-11-24
 
 ### Changed
