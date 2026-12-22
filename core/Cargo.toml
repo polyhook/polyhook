@@ -2,6 +2,7 @@
 name = "polyhook-core"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.88"
 description = "Core types and utilities for polyhook — write AI coding agent hooks once, run them everywhere"
 license = "MIT"
 repository = "https://github.com/polyhook/polyhook"
@@ -15,9 +16,6 @@ crate-type = ["cdylib", "rlib"]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-wee_alloc = "0.4"
-
 [dev-dependencies]
 temp-env = "0.3"
 serde_json = "1"
@@ -28,8 +26,8 @@ workspace = true
 
 [build-dependencies]
 serde_json = "1"
-typify = "0.6"
+typify = "0.8"
 schemars = "0.8"
-prettyplease = "0.2"
-syn = { version = "2", features = ["full"] }
+prettyplease = "0.3"
+syn = { version = "3", features = ["full"] }
 proc-macro2 = "1"

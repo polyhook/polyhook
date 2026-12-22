@@ -4,7 +4,8 @@ use serde_json::{json, Value};
 /// Serialize a [`HookResponse`] into the JSON format expected by the detected caller.
 ///
 /// Does not use event-type context. For PreToolUse blocking on Claude Code, prefer
-/// [`serialize_response_with_event`] so the correct `hookSpecificOutput` format is used.
+/// [`respond_to`](crate::respond_to) or [`respond`](crate::respond), which pass the
+/// event type so the correct `hookSpecificOutput` format is used.
 pub fn serialize_response(resp: &HookResponse, caller: &CallerKind) -> Value {
     serialize_response_with_event(resp, *caller, None)
 }
@@ -23,9 +24,11 @@ pub(crate) fn serialize_response_with_event(
         }
     }
     match caller {
-        CallerKind::ClaudeCode | CallerKind::Pi | CallerKind::Codex | CallerKind::Unknown => {
-            serialize_claude_code(resp, event)
-        }
+        CallerKind::ClaudeCode
+        | CallerKind::Pi
+        | CallerKind::Codex
+        | CallerKind::Dsh
+        | CallerKind::Unknown => serialize_claude_code(resp, event),
         CallerKind::Cursor => serialize_cursor(resp),
         CallerKind::Windsurf => serialize_windsurf(resp),
         CallerKind::Cline => serialize_cline(resp),
@@ -40,14 +43,16 @@ pub(crate) fn serialize_response_with_event(
 /// then fall through to their approve format.
 fn serialize_context(context: &str, caller: CallerKind) -> Option<Value> {
     match caller {
-        CallerKind::ClaudeCode | CallerKind::Pi | CallerKind::Codex | CallerKind::Unknown => {
-            Some(json!({
-                "hookSpecificOutput": {
-                    "hookEventName": "UserPromptSubmit",
-                    "additionalContext": context
-                }
-            }))
-        }
+        CallerKind::ClaudeCode
+        | CallerKind::Pi
+        | CallerKind::Codex
+        | CallerKind::Dsh
+        | CallerKind::Unknown => Some(json!({
+            "hookSpecificOutput": {
+                "hookEventName": "UserPromptSubmit",
+                "additionalContext": context
+            }
+        })),
         CallerKind::GeminiCli => Some(json!({
             "hookSpecificOutput": {
                 "hookEventName": "BeforeAgent",

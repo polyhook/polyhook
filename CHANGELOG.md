@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Declared a minimum supported Rust version of 1.88 on `polyhook` and
+  `polyhook-core`, verified by a new CI job.
+
+## [0.2.1] - 2026-11-24
+
 ### Changed
 
 - **Breaking:** Claude Code (and Codex, Pi) `Stop` now normalizes to the new
@@ -38,6 +45,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sets it too, but also sets `GEMINI_PROJECT_DIR`), so approving them no
   longer emits Gemini's `{"decision":"allow"}`, which Claude Code rejects.
   Codex payloads (`turn_id`) still win over the shared event names ([#63]).
+
+### Security
+
+- Removed the unmaintained `wee_alloc` crate (GitHub security advisory
+  "wee_alloc is Unmaintained"). The WASM build now uses the Rust standard allocator. `polyhook.wasm` grows
+  by about 5 KB.
 
 ## [0.2.0] - 2026-09-26
 
@@ -163,7 +176,8 @@ v0.1.2.
   backoff for crates.io indexing races, embedded and refreshed `polyhook.wasm`
   for the Go SDK, and assorted module-path and metadata corrections.
 
-[Unreleased]: https://github.com/polyhook/polyhook/compare/v0.1.11...HEAD
+[Unreleased]: https://github.com/polyhook/polyhook/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/polyhook/polyhook/compare/v0.2.0...v0.2.1
 [0.1.11]: https://github.com/polyhook/polyhook/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/polyhook/polyhook/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/polyhook/polyhook/compare/v0.1.8...v0.1.9

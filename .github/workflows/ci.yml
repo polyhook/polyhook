@@ -18,7 +18,7 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       - run: make wasm
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: polyhook-wasm
           path: polyhook.wasm
@@ -36,6 +36,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
+      # Broken or private intra-doc links ship to docs.rs unnoticed otherwise.
+      - name: Check docs
+        run: cargo doc --workspace --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
 
   # ── Rust ────────────────────────────────────────────────────────────────────
   test-rust:
@@ -47,6 +52,22 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test
 
+  # ── Rust MSRV ───────────────────────────────────────────────────────────────
+  msrv-rust:
+    name: MSRV Rust (1.88)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Pin the toolchain through the `toolchain` input, not the action ref:
+      # Dependabot treats `@1.xx` refs as action versions and "upgrades" them.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.88"
+      - uses: Swatinem/rust-cache@v2
+      # Consumers pinned to the `rust-version` in Cargo.toml break silently
+      # otherwise, since every other job builds on stable.
+      - run: cargo +1.88 test --workspace
+
   # ── TypeScript ──────────────────────────────────────────────────────────────
   test-ts:
     name: Test TypeScript
@@ -57,7 +78,7 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: 11
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -68,7 +89,11 @@ jobs:
           path: packages/sdk-ts
       - run: pnpm install
         working-directory: packages/sdk-ts
+      - run: npx tsc --noEmit
+        working-directory: packages/sdk-ts
       - run: pnpm test
+        working-directory: packages/sdk-ts
+      - run: pnpm build
         working-directory: packages/sdk-ts
 
   # ── Go ──────────────────────────────────────────────────────────────────────
@@ -86,7 +111,17 @@ jobs:
         with:
           name: polyhook-wasm
           path: packages/sdk-go
+      - name: Check formatting (gofmt)
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+        working-directory: packages/sdk-go
+      - run: go vet ./...
+        working-directory: packages/sdk-go
       - run: go test ./...
+        working-directory: packages/sdk-go
+      # cargo audit only covers the Rust crates; scan wazero, x/sys and the Go
+      # stdlib that the published Go SDK ships against.
+      - name: Vulnerability scan (govulncheck)
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
         working-directory: packages/sdk-go
 
   # ── Python ──────────────────────────────────────────────────────────────────
@@ -96,7 +131,7 @@ jobs:
     needs: build-wasm
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
       - uses: actions/download-artifact@v4
         with:
           name: polyhook-wasm
@@ -145,11 +180,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo install cargo-llvm-cov --locked
       - run: cargo llvm-cov --workspace --lcov --output-path lcov.info
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: lcov.info
           path: lcov.info
-      - uses: codecov/codecov-action@v5
+      - uses: codecov/codecov-action@v7
         with:
           files: lcov.info
           fail_ci_if_error: false
@@ -160,7 +195,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm install -g cspell
