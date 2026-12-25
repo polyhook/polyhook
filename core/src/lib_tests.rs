@@ -3,7 +3,7 @@ use crate::test_env::with_clean_env;
 use std::io::Cursor;
 
 // Read with the agent env vars cleared, under temp_env's lock.
-fn read_from(r: &mut impl Read) -> Result<HookEvent, String> {
+fn read_from(r: &mut impl Read) -> Result<HookEvent, Error> {
     with_clean_env(|| super::read_from(r))
 }
 
@@ -24,9 +24,7 @@ fn read_from_parses_claude_code_event() {
 fn read_from_returns_error_on_invalid_json() {
     let mut cursor = Cursor::new(b"not valid json" as &[u8]);
     let result = read_from(&mut cursor);
-    assert!(result.is_err());
-    let msg = result.unwrap_err();
-    assert!(msg.contains("JSON parse error") || msg.contains("parse"));
+    assert!(matches!(result, Err(Error::Parse(_))));
 }
 
 #[test]
@@ -181,8 +179,7 @@ fn read_from_io_error_returns_err() {
         }
     }
     let result = read_from(&mut FailReader);
-    assert!(result.is_err());
-    assert!(result.unwrap_err().contains("read error"));
+    assert!(matches!(result, Err(Error::Read(_))));
 }
 
 #[test]
@@ -203,6 +200,38 @@ fn respond_to_write_error_returns_err() {
     let mut cursor = Cursor::new(CLAUDE_PRE_TOOL.as_bytes());
     let _ = read_from(&mut cursor).expect("prime");
     let result = respond_to(&mut FailWriter, &HookResponse::approve());
-    assert!(result.is_err());
-    assert!(result.unwrap_err().contains("write error"));
+    assert!(matches!(result, Err(Error::Write(_))));
+}
+
+#[test]
+fn respond_to_reports_a_response_lost_in_the_buffer() {
+    struct FullDisk;
+    impl std::io::Write for FullDisk {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::ErrorKind::StorageFull.into())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    // Like stdout: the write lands in the buffer, only the flush fails.
+    let mut stdout = std::io::LineWriter::new(FullDisk);
+    let result = respond_to(&mut stdout, &HookResponse::block("stop"));
+    assert!(matches!(result, Err(Error::Write(_))));
+}
+
+#[test]
+fn error_payload_escapes_the_text() {
+    let error = Error::Write(std::io::Error::other("a \"quoted\" \\ cause"));
+    let payload: serde_json::Value = serde_json::from_slice(&error.to_payload()).unwrap();
+    assert_eq!(payload["error"], error.to_string());
+}
+
+#[test]
+fn error_converts_to_its_text() {
+    let error = read_from(&mut Cursor::new(b"nope" as &[u8])).unwrap_err();
+    let text = error.to_string();
+    assert!(text.starts_with("the hook event is not valid JSON."));
+    assert_eq!(format!("{error:?}"), text);
+    assert_eq!(String::from(error), text);
 }

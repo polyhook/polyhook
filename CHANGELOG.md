@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking (Rust):** `read`, `read_from`, `respond`, `respond_to` and
+  `parse_event` return the new typed `polyhook::Error` instead of a `String`.
+  `?` still works in a function that returns `Result<_, String>`. A direct
+  return needs `?` or `map_err` ([#156]).
+- The parse error text in the Rust and Python SDKs now says what to check
+  ([#156]).
+
+### Fixed
+
+- Rust `respond` and `respond_to` flush the response, so a full stdout or a
+  broken pipe returns an error. Before, a block could be lost with exit code 0
+  ([#156]).
+- The WASM layer escapes the error text, so a cause with a quote no longer
+  gives the SDKs broken JSON.
+
 ### Added
 
 - Declared a minimum supported Rust version of 1.88 on `polyhook` and
@@ -203,3 +220,4 @@ v0.1.2.
 [#74]: https://github.com/polyhook/polyhook/pull/74
 [#75]: https://github.com/polyhook/polyhook/pull/75
 [#82]: https://github.com/polyhook/polyhook/pull/82
+[#156]: https://github.com/polyhook/polyhook/issues/156
