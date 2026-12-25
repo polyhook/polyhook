@@ -54,7 +54,7 @@ pub fn read_from(r: &mut impl Read) -> Result<HookEvent, Error> {
 
 /// Write a [`HookResponse`] to an arbitrary writer in the format expected by
 /// the agent that was detected during the most recent [`read_from`] call, and
-/// flush it: a buffered writer reports a full or closed stream only then.
+/// flush it: a buffered writer reports a full stream or a broken pipe only then.
 ///
 /// # Errors
 ///

@@ -15,7 +15,7 @@ pub enum Error {
     #[error("the hook event is not valid JSON. Run the hook from your agent, or send one JSON event to its standard input. Cause: {0}")]
     Parse(#[source] serde_json::Error),
     /// The response that an SDK passed to the WASM layer is not JSON.
-    #[error("the hook response is not valid JSON. Update the polyhook SDK. Cause: {0}")]
+    #[error("the hook response is not valid JSON. Check the values that the hook puts in the response, for example NaN or broken Unicode text. Cause: {0}")]
     Response(#[source] serde_json::Error),
     /// The event or the response did not turn into JSON.
     #[error("cannot build the JSON for the hook. Update the polyhook SDK. Cause: {0}")]
