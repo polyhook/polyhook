@@ -26,6 +26,7 @@
     "**/*.svg"
   ],
   "words": [
+    "thiserror",
     "deepseek",
     "pwsh",
     "Polyhook",
