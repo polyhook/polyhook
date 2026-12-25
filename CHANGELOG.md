@@ -18,8 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Rust `respond` and `respond_to` flush the response, so a full or closed stdout
-  returns an error. Before, a block could be lost with exit code 0 ([#156]).
+- Rust `respond` and `respond_to` flush the response, so a full stdout or a
+  broken pipe returns an error. Before, a block could be lost with exit code 0
+  ([#156]).
 - The WASM layer escapes the error text, so a cause with a quote no longer
   gives the SDKs broken JSON.
 

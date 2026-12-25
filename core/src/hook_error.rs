@@ -9,10 +9,10 @@
 #[non_exhaustive]
 pub enum Error {
     /// The input stream failed before its end.
-    #[error("cannot read the hook event. Check the hook registration. Cause: {0}")]
+    #[error("cannot read the hook event. Run the hook from your agent, or send one JSON event to its standard input. Cause: {0}")]
     Read(#[source] std::io::Error),
     /// The input is not JSON.
-    #[error("the hook event is not valid JSON. Check the hook registration. Cause: {0}")]
+    #[error("the hook event is not valid JSON. Run the hook from your agent, or send one JSON event to its standard input. Cause: {0}")]
     Parse(#[source] serde_json::Error),
     /// The response that an SDK passed to the WASM layer is not JSON.
     #[error("the hook response is not valid JSON. Update the polyhook SDK. Cause: {0}")]

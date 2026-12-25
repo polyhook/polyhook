@@ -58,13 +58,13 @@ pub fn read_from(r: &mut impl Read) -> Result<HookEvent, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::Write`] when the write or the flush fails.
+/// [`Error::Write`] when the write or the flush fails, [`Error::Serialize`] when
+/// the response does not turn into JSON.
 pub fn respond_to(w: &mut impl Write, response: &HookResponse) -> Result<(), Error> {
     let caller = LAST_CALLER.with(|c| *c.borrow());
     let event = LAST_EVENT.with(|e| *e.borrow());
     let value = serialize_response_with_event(response, caller, event);
-    // serde_json::Value is always serializable; expect is safe here.
-    let json = serde_json::to_string(&value).expect("serde_json::Value is always serializable");
+    let json = serde_json::to_string(&value).map_err(Error::Serialize)?;
 
     w.write_all(json.as_bytes())
         .and_then(|()| w.flush())
