@@ -204,7 +204,7 @@ fn respond_to_write_error_returns_err() {
 }
 
 #[test]
-fn respond_to_reports_a_reply_lost_in_the_buffer() {
+fn respond_to_reports_a_response_lost_in_the_buffer() {
     struct FullDisk;
     impl std::io::Write for FullDisk {
         fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
@@ -221,11 +221,17 @@ fn respond_to_reports_a_reply_lost_in_the_buffer() {
 }
 
 #[test]
+fn error_payload_escapes_the_text() {
+    let error = Error::Write(std::io::Error::other("a \"quoted\" \\ cause"));
+    let payload: serde_json::Value = serde_json::from_slice(&error.to_payload()).unwrap();
+    assert_eq!(payload["error"], error.to_string());
+}
+
+#[test]
 fn error_converts_to_its_text() {
     let error = read_from(&mut Cursor::new(b"nope" as &[u8])).unwrap_err();
     let text = error.to_string();
     assert!(text.starts_with("the hook event is not valid JSON."));
-    // The WASM layer puts this text in a JSON string without escaping it.
-    assert!(!text.contains(['"', '\\', '\n']));
+    assert_eq!(format!("{error:?}"), text);
     assert_eq!(String::from(error), text);
 }

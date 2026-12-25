@@ -13,6 +13,7 @@
 ///   5. Call `dealloc` on both the input buffer and the output buffer.
 use std::cell::RefCell;
 
+use crate::hook_error::Error;
 use crate::parse::parse_event;
 use crate::response::serialize_response_with_event;
 use crate::types::{CallerKind, HookEventEvent};
@@ -91,18 +92,9 @@ pub unsafe extern "C" fn parse(ptr: *const u8, len: usize) -> *mut u8 {
             LAST_EVENT.with(|e| {
                 *e.borrow_mut() = Some(event.event);
             });
-            match serde_json::to_vec(&event) {
-                Ok(bytes) => bytes,
-                Err(e) => {
-                    let msg = format!("{{\"error\":\"serialize failed: {e}\"}}");
-                    msg.into_bytes()
-                }
-            }
+            serde_json::to_vec(&event).unwrap_or_else(|e| Error::Serialize(e).to_payload())
         }
-        Err(e) => {
-            let msg = format!("{{\"error\":\"{e}\"}}");
-            msg.into_bytes()
-        }
+        Err(e) => e.to_payload(),
     };
 
     length_prefix_alloc(result)
@@ -148,12 +140,9 @@ pub unsafe extern "C" fn serialize(ptr: *const u8, len: usize) -> *mut u8 {
             let caller = LAST_CALLER.with(|c| *c.borrow());
             let event = LAST_EVENT.with(|e| *e.borrow());
             let value = serialize_response_with_event(&resp, caller, event);
-            match serde_json::to_vec(&value) {
-                Ok(bytes) => bytes,
-                Err(e) => format!("{{\"error\":\"serialize failed: {e}\"}}").into_bytes(),
-            }
+            serde_json::to_vec(&value).unwrap_or_else(|e| Error::Serialize(e).to_payload())
         }
-        Err(e) => format!("{{\"error\":\"response parse failed: {e}\"}}").into_bytes(),
+        Err(e) => Error::Response(e).to_payload(),
     };
 
     length_prefix_alloc(result)

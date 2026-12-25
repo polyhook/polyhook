@@ -13,12 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `parse_event` return the new typed `polyhook::Error` instead of a `String`.
   `?` still works in a function that returns `Result<_, String>`. A direct
   return needs `?` or `map_err` ([#156]).
-- The parse error text in every SDK now says what to check ([#156]).
+- The parse error text in the Rust and Python SDKs now says what to check
+  ([#156]).
 
 ### Fixed
 
-- Rust `respond` and `respond_to` flush the reply, so a full or closed stdout
+- Rust `respond` and `respond_to` flush the response, so a full or closed stdout
   returns an error. Before, a block could be lost with exit code 0 ([#156]).
+- The WASM layer escapes the error text, so a cause with a quote no longer
+  gives the SDKs broken JSON.
 
 ### Added
 
