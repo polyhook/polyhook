@@ -38,7 +38,7 @@ mod tests {
         temp_env::with_vars(vars, f)
     }
 
-    fn parse_event(raw: &[u8]) -> Result<HookEvent, String> {
+    fn parse_event(raw: &[u8]) -> Result<HookEvent, polyhook_core::Error> {
         with_clean_env(|| polyhook_core::parse::parse_event(raw))
     }
 

@@ -9,6 +9,7 @@ mod vendor_tool_name;
 
 use crate::detect::detect_caller;
 use crate::events::normalize_event;
+use crate::hook_error::Error;
 use crate::tools::normalize_tool;
 use crate::types::{HookEvent, HookEventEvent};
 use assistant_reply::{extract_reply, extract_transcript_path};
@@ -20,9 +21,12 @@ use vendor_event_name::extract_event_field;
 use vendor_tool_name::extract_tool_field;
 
 /// Parse raw stdin bytes into a normalized [`HookEvent`].
-pub fn parse_event(raw: &[u8]) -> Result<HookEvent, String> {
-    let val: serde_json::Value =
-        serde_json::from_slice(raw).map_err(|e| format!("JSON parse error: {e}"))?;
+///
+/// # Errors
+///
+/// [`Error::Parse`] when the bytes are not JSON.
+pub fn parse_event(raw: &[u8]) -> Result<HookEvent, Error> {
+    let val: serde_json::Value = serde_json::from_slice(raw).map_err(Error::Parse)?;
 
     let caller = detect_caller(&val);
 

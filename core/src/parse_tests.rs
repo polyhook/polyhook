@@ -1,10 +1,10 @@
 use crate::test_env::with_clean_env;
 use crate::types::HookEvent;
-use crate::CallerKind;
+use crate::{CallerKind, Error};
 use serde_json::json;
 
 // Parse with the agent env vars cleared, under temp_env's lock.
-fn parse_event(raw: &[u8]) -> Result<HookEvent, String> {
+fn parse_event(raw: &[u8]) -> Result<HookEvent, Error> {
     with_clean_env(|| super::parse_event(raw))
 }
 

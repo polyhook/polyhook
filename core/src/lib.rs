@@ -1,5 +1,6 @@
 pub mod detect;
 pub mod events;
+mod hook_error;
 pub mod parse;
 pub mod response;
 mod stdin_wrappers;
@@ -8,6 +9,7 @@ mod type_impls;
 pub mod types;
 pub mod wasm;
 
+pub use hook_error::Error;
 pub use stdin_wrappers::{read, respond};
 pub use types::*;
 
@@ -29,10 +31,14 @@ thread_local! {
 /// Reads until EOF, then parses the JSON payload. The detected [`CallerKind`]
 /// and event type are stored in thread-locals so that a subsequent [`respond_to`]
 /// call can serialise the response in the correct format.
-pub fn read_from(r: &mut impl Read) -> Result<HookEvent, String> {
+///
+/// # Errors
+///
+/// [`Error::Read`] when the reader fails, [`Error::Parse`] when the payload is
+/// not JSON.
+pub fn read_from(r: &mut impl Read) -> Result<HookEvent, Error> {
     let mut buf = Vec::new();
-    r.read_to_end(&mut buf)
-        .map_err(|e| format!("read error: {e}"))?;
+    r.read_to_end(&mut buf).map_err(Error::Read)?;
 
     let event = parse_event(&buf)?;
 
@@ -47,8 +53,13 @@ pub fn read_from(r: &mut impl Read) -> Result<HookEvent, String> {
 }
 
 /// Write a [`HookResponse`] to an arbitrary writer in the format expected by
-/// the agent that was detected during the most recent [`read_from`] call.
-pub fn respond_to(w: &mut impl Write, response: &HookResponse) -> Result<(), String> {
+/// the agent that was detected during the most recent [`read_from`] call, and
+/// flush it: a buffered writer reports a full or closed stream only then.
+///
+/// # Errors
+///
+/// [`Error::Write`] when the write or the flush fails.
+pub fn respond_to(w: &mut impl Write, response: &HookResponse) -> Result<(), Error> {
     let caller = LAST_CALLER.with(|c| *c.borrow());
     let event = LAST_EVENT.with(|e| *e.borrow());
     let value = serialize_response_with_event(response, caller, event);
@@ -56,9 +67,8 @@ pub fn respond_to(w: &mut impl Write, response: &HookResponse) -> Result<(), Str
     let json = serde_json::to_string(&value).expect("serde_json::Value is always serializable");
 
     w.write_all(json.as_bytes())
-        .map_err(|e| format!("write error: {e}"))?;
-
-    Ok(())
+        .and_then(|()| w.flush())
+        .map_err(Error::Write)
 }
 
 // ---------------------------------------------------------------------------
