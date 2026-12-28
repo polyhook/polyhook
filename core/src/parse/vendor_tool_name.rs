@@ -1,5 +1,6 @@
 //! Vendor tool name lookup.
 
+use super::cline;
 use super::json_string_field::str_field;
 use crate::types::CallerKind;
 
@@ -14,7 +15,9 @@ pub(super) fn extract_tool_field(val: &serde_json::Value, caller: CallerKind) ->
             .and_then(|n| n.as_str())
             .map(str::to_owned),
         CallerKind::Windsurf => str_field(val, "tool").map(str::to_owned),
-        CallerKind::Cline => str_field(val, "toolName").map(str::to_owned),
+        CallerKind::Cline => cline::tool_name(val)
+            .or_else(|| str_field(val, "toolName"))
+            .map(str::to_owned),
         CallerKind::Amp => str_field(val, "name").map(str::to_owned),
         CallerKind::GeminiCli => str_field(val, "tool_name").map(str::to_owned),
         CallerKind::Hermes => str_field(val, "tool_name").map(str::to_owned),

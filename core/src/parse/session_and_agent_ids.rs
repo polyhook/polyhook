@@ -3,7 +3,8 @@
 use super::json_string_field::str_field;
 
 pub(super) fn extract_session_id(val: &serde_json::Value) -> String {
-    for key in &["session_id", "sessionId", "session"] {
+    // Cline identifies the conversation by `taskId`.
+    for key in &["session_id", "sessionId", "session", "taskId"] {
         if let Some(s) = str_field(val, key) {
             return s.to_owned();
         }

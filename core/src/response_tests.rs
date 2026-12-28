@@ -259,12 +259,14 @@ fn windsurf_modify() {
 #[test]
 fn cline_approve() {
     let val = serialize_response(&HookResponse::approve(), &CallerKind::Cline);
-    assert_eq!(val["approved"], json!(true));
+    assert_eq!(val, json!({"cancel": false, "approved": true}));
 }
 
 #[test]
 fn cline_block() {
     let val = serialize_response(&HookResponse::block("cline blocked"), &CallerKind::Cline);
+    assert_eq!(val["cancel"], json!(true));
+    assert_eq!(val["errorMessage"], json!("cline blocked"));
     assert_eq!(val["approved"], json!(false));
     assert_eq!(val["reason"], json!("cline blocked"));
 }
@@ -273,6 +275,8 @@ fn cline_block() {
 fn cline_modify() {
     let new_input = json!({"command": "ls /safe"});
     let val = serialize_response(&HookResponse::modify(new_input.clone()), &CallerKind::Cline);
+    assert_eq!(val["cancel"], json!(false));
+    assert_eq!(val["overrideInput"], new_input);
     assert_eq!(val["approved"], json!(true));
     assert_eq!(val["modifiedInput"], new_input);
 }

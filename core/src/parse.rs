@@ -1,4 +1,5 @@
 mod assistant_reply;
+mod cline;
 mod event_kind_inference;
 mod json_string_field;
 mod session_and_agent_ids;
