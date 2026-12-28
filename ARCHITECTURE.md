@@ -132,8 +132,8 @@ Full table: [docs/tool-names.md](docs/tool-names.md)
 
 | polyhook event | Claude Code | Cursor | Windsurf | Cline | Amp |
 |---|---|---|---|---|---|
-| `tool:before` | `PreToolUse` | `BeforeToolCall` | `pre_tool` | `beforeToolUse` | `tool.before` |
-| `tool:after` | `PostToolUse` | `AfterToolCall` | `post_tool` | `afterToolUse` | `tool.after` |
+| `tool:before` | `PreToolUse` | `BeforeToolCall` | `pre_tool` | `PreToolUse` | `tool.before` |
+| `tool:after` | `PostToolUse` | `AfterToolCall` | `post_tool` | `PostToolUse` | `tool.after` |
 | `session:start` | `Startup` | `SessionStart` | `session_start` | `onStart` | `session.start` |
 | `session:stop` | `SessionEnd` | `SessionEnd` | `session_end` | `onStop` | `session.stop` |
 | `turn:stop` | `Stop` | — | — | — | — |

@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([#156]).
 - The WASM layer escapes the error text, so a cause with a quote no longer
   gives the SDKs broken JSON.
+- Cline tool hooks no longer fail open. The real `PreToolUse`/`PostToolUse`
+  payloads (and the Cline CLI's `tool_call`/`tool_result`) now give the event,
+  tool, input, output and session id, and replies carry the `cancel`,
+  `errorMessage` and `overrideInput` fields that Cline reads ([#160]).
 
 ### Added
 
@@ -221,3 +225,4 @@ v0.1.2.
 [#75]: https://github.com/polyhook/polyhook/pull/75
 [#82]: https://github.com/polyhook/polyhook/pull/82
 [#156]: https://github.com/polyhook/polyhook/issues/156
+[#160]: https://github.com/polyhook/polyhook/issues/160

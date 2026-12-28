@@ -146,6 +146,58 @@ fn cline_after_tool() {
 }
 
 #[test]
+fn cline_file_hook_pre_tool_use() {
+    let evt = parse_event(&fixture("cline-pre-tool-use.json")).expect("parse failed");
+    assert_eq!(evt.caller, CallerKind::Cline);
+    assert_eq!(evt.event.to_string(), "tool:before");
+    assert_eq!(evt.tool.as_deref(), Some("bash"));
+    assert_eq!(evt.session_id, "task1");
+    let input = evt.input.expect("input should be present");
+    assert_eq!(input["command"], json!("ls -la"));
+    assert!(evt.output.is_none());
+}
+
+#[test]
+fn cline_file_hook_post_tool_use() {
+    let evt = parse_event(&fixture("cline-post-tool-use.json")).expect("parse failed");
+    assert_eq!(evt.caller, CallerKind::Cline);
+    assert_eq!(evt.event.to_string(), "tool:after");
+    assert_eq!(evt.tool.as_deref(), Some("read_file"));
+    let input = evt.input.expect("input should be present");
+    assert_eq!(input["path"], json!("/tmp/foo.txt"));
+    let output = evt.output.expect("output should be present");
+    assert_eq!(
+        serde_json::Value::Object(output),
+        json!({"result": "hello", "success": true, "executionTimeMs": 12})
+    );
+}
+
+#[test]
+fn cline_cli_tool_call_keeps_typed_input() {
+    let raw = json!({
+        "clineVersion": "", "hookName": "tool_call", "taskId": "task1",
+        "tool_call": {"id": "c1", "name": "read_file", "input": {"path": "/a", "limit": 5}},
+        "preToolUse": {"toolName": "read_file", "parameters": {"path": "/a", "limit": "5"}}
+    });
+    let evt = parse_event(raw.to_string().as_bytes()).expect("parse failed");
+    assert_eq!(evt.caller, CallerKind::Cline);
+    assert_eq!(evt.event.to_string(), "tool:before");
+    assert_eq!(evt.tool.as_deref(), Some("read_file"));
+    let input = evt.input.expect("input should be present");
+    assert_eq!(input["limit"], json!(5));
+}
+
+#[test]
+fn cline_cli_tool_result_is_tool_after() {
+    let raw = json!({
+        "clineVersion": "", "hookName": "tool_result", "taskId": "task1",
+        "postToolUse": {"toolName": "read_file", "parameters": {}, "result": "x", "success": true}
+    });
+    let evt = parse_event(raw.to_string().as_bytes()).expect("parse failed");
+    assert_eq!(evt.event.to_string(), "tool:after");
+}
+
+#[test]
 fn amp_tool_before() {
     let raw = fixture("amp-tool-before.json");
     let evt = parse_event(&raw).expect("parse failed");

@@ -1,5 +1,6 @@
 //! Tool input and output extraction.
 
+use super::cline;
 use crate::types::CallerKind;
 
 pub(super) fn into_map(v: serde_json::Value) -> Option<serde_json::Map<String, serde_json::Value>> {
@@ -19,9 +20,9 @@ pub(super) fn extract_input(
         }
         CallerKind::Cursor => val.get("toolCall").and_then(|tc| tc.get("args")).cloned(),
         CallerKind::Windsurf => val.get("parameters").cloned(),
-        CallerKind::Cline => val
-            .get("args")
+        CallerKind::Cline => cline::tool_input(val)
             .cloned()
+            .or_else(|| val.get("args").cloned())
             .or_else(|| val.get("input").cloned()),
         CallerKind::Amp => val
             .get("args")
@@ -51,9 +52,8 @@ pub(super) fn extract_output(
         }
         CallerKind::Cursor => val.get("toolCall").and_then(|tc| tc.get("result")).cloned(),
         CallerKind::Windsurf => val.get("result").cloned(),
-        CallerKind::Cline => val
-            .get("result")
-            .cloned()
+        CallerKind::Cline => cline::tool_output(val)
+            .or_else(|| val.get("result").cloned())
             .or_else(|| val.get("output").cloned()),
         CallerKind::Amp => val
             .get("result")

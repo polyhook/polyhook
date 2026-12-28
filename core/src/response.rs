@@ -147,16 +147,29 @@ fn serialize_windsurf(resp: &HookResponse) -> Value {
     }
 }
 
+/// Cline reads `cancel`, `errorMessage` and `overrideInput` and ignores other
+/// fields. `approved`, `reason` and `modifiedInput` are polyhook's earlier
+/// format, kept so that anything already reading them does not fail open.
 fn serialize_cline(resp: &HookResponse) -> Value {
     match resp {
         HookResponse::ApproveResponse(_) | HookResponse::ContextResponse(_) => {
-            json!({ "approved": true })
+            json!({ "cancel": false, "approved": true })
         }
         HookResponse::BlockResponse(b) => {
-            json!({ "approved": false, "reason": b.message })
+            json!({
+                "cancel": true,
+                "errorMessage": b.message,
+                "approved": false,
+                "reason": b.message
+            })
         }
         HookResponse::ModifyResponse(m) => {
-            json!({ "approved": true, "modifiedInput": m.input })
+            json!({
+                "cancel": false,
+                "overrideInput": m.input,
+                "approved": true,
+                "modifiedInput": m.input
+            })
         }
     }
 }

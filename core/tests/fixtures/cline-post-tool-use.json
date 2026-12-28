@@ -1,0 +1,1 @@
+{"clineVersion":"3.40.0","hookName":"PostToolUse","timestamp":"1766880000000","taskId":"task1","workspaceRoots":["/w"],"userId":"u","postToolUse":{"toolName":"read_file","parameters":{"path":"/tmp/foo.txt"},"result":"hello","success":true,"executionTimeMs":12}}

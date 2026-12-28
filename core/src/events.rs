@@ -60,8 +60,9 @@ fn normalize_windsurf_event(vendor: &str) -> Option<&'static str> {
 
 fn normalize_cline_event(vendor: &str) -> Option<&'static str> {
     match vendor {
-        "beforeToolUse" => Some("tool:before"),
-        "afterToolUse" => Some("tool:after"),
+        // VS Code sends PreToolUse/PostToolUse, the Cline CLI tool_call/tool_result.
+        "PreToolUse" | "tool_call" | "beforeToolUse" => Some("tool:before"),
+        "PostToolUse" | "tool_result" | "afterToolUse" => Some("tool:after"),
         "onStart" => Some("session:start"),
         "onStop" => Some("session:stop"),
         "UserPromptSubmit" => Some("prompt:submit"),

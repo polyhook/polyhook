@@ -1,0 +1,1 @@
+{"clineVersion":"3.40.0","hookName":"PreToolUse","timestamp":"1766880000000","taskId":"task1","workspaceRoots":["/w"],"userId":"u","preToolUse":{"toolName":"execute_command","parameters":{"command":"ls -la"}}}
