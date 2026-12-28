@@ -57,6 +57,7 @@ dotnet build packages/sdk-dotnet
 ```bash
 cargo test                          # Rust core + Rust SDK
 cd packages/sdk-ts && pnpm test     # TypeScript SDK
+cd packages/sdk-ts && pnpm lint     # TypeScript lint (warnings only for now)
 go test ./...                       # Go SDK (from packages/sdk-go)
 dotnet test packages/sdk-dotnet
 ```
