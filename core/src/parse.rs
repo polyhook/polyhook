@@ -42,16 +42,16 @@ pub fn parse_event(raw: &[u8]) -> Result<HookEvent, Error> {
     // When the caller's event field is absent (e.g. a raw tool payload piped
     // without its `hook_event_name` envelope) or carries an unrecognized
     // value, fall back to inferring the event from the payload shape rather
-    // than blindly labelling it a notification. A detected tool with no output
-    // is a pending call (`tool:before`); with output it has already run
+    // than blindly labelling it a notification. A detected tool or input with
+    // no output is a pending call (`tool:before`); with output it has already run
     // (`tool:after`); anything else stays a notification.
     let raw_event = extract_event_field(&val, caller);
     let event = if raw_event.is_empty() {
-        infer_event(&tool, &output)
+        infer_event(&tool, &input, &output)
     } else {
         normalize_event(&raw_event, &caller)
             .parse::<HookEventEvent>()
-            .unwrap_or_else(|_| infer_event(&tool, &output))
+            .unwrap_or_else(|_| infer_event(&tool, &input, &output))
     };
 
     let prompt = if event == HookEventEvent::PromptSubmit {

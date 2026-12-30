@@ -35,6 +35,11 @@ pub(super) fn extract_input(
                     return into_map(v.clone());
                 }
             }
+            // A bare tool input piped without any envelope (e.g. Claude Code's
+            // Bash `{"command": "..."}`): the payload IS the input object.
+            if val.get("command").is_some_and(serde_json::Value::is_string) {
+                return into_map(val.clone());
+            }
             None
         }
     };
