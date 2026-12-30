@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([#156]).
 - The WASM layer escapes the error text, so a cause with a quote no longer
   gives the SDKs broken JSON.
+- TypeScript and Go `read()` now fail with an error when `polyhook.wasm`
+  reports unparsable stdin (`{"error": …}`) instead of returning an empty
+  event that lets hooks fail open; matches the Python SDK ([#65]).
 
 ### Added
 
@@ -216,6 +219,7 @@ v0.1.2.
 [#37]: https://github.com/polyhook/polyhook/pull/37
 [#38]: https://github.com/polyhook/polyhook/pull/38
 [#63]: https://github.com/polyhook/polyhook/issues/63
+[#65]: https://github.com/polyhook/polyhook/issues/65
 [#73]: https://github.com/polyhook/polyhook/pull/73
 [#74]: https://github.com/polyhook/polyhook/pull/74
 [#75]: https://github.com/polyhook/polyhook/pull/75
