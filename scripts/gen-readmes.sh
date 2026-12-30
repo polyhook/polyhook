@@ -122,7 +122,7 @@ fn main() {
     let event = match read() {
         Ok(e) => e,
         Err(e) => {
-            eprintln!(\"polyhook: failed to read event: {e}\");
+            eprintln!(\"polyhook: {e}\");
             std::process::exit(1);
         }
     };
@@ -145,7 +145,7 @@ fn main() {
     };
 
     if let Err(e) = respond(&response) {
-        eprintln!(\"polyhook: failed to write response: {e}\");
+        eprintln!(\"polyhook: {e}\");
         std::process::exit(1);
     }
 }
